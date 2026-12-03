@@ -4,9 +4,11 @@ package main
 import (
 	"fmt"
 
+	"restaugest/categorias"
 	"restaugest/clientes"
 	"restaugest/empleados"
 )
+
 
 func main() {
 	fmt.Println("=== RESTAUGEST ===")
@@ -14,7 +16,9 @@ func main() {
 
 	demostrarClientes()
 	demostrarEmpleados()
+	demostrarCategorias()
 }
+
 
 // demostrarClientes comprueba las funcionalidades
 // y validaciones del modulo de clientes.
@@ -258,4 +262,160 @@ func demostrarEmpleados() {
 
 		fmt.Printf("Salario conservado: $%.2f\n", empleado.Salario())
 	}
+	
+// demostrarCategorias comprueba las funcionalidades
+// y validaciones del modulo de categorias.
+func demostrarCategorias() {
+	fmt.Println("\n========== MODULO CATEGORIAS ==========")
+
+	gestor := categorias.NewGestorCategorias()
+
+	fmt.Println("\n--- Creacion de categorias ---")
+
+	err := gestor.CrearCategoria(
+		"Entradas",
+		"Platos ligeros para iniciar la comida",
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Categoria creada correctamente.")
+	}
+
+	err = gestor.CrearCategoria(
+		"Platos fuertes",
+		"Platos principales del restaurante",
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Categoria creada correctamente.")
+	}
+
+	err = gestor.CrearCategoria(
+		"Bebidas",
+		"Bebidas frias y calientes",
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Categoria creada correctamente.")
+	}
+
+	err = gestor.CrearCategoria(
+		"Postres",
+		"Preparaciones dulces",
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Categoria creada correctamente.")
+	}
+
+	fmt.Println("\n--- Listado de categorias ---")
+
+	listado, err := gestor.ListarCategorias()
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		for _, datos := range listado {
+			fmt.Println(datos)
+		}
+	}
+
+	fmt.Println("\n--- Actualizacion de categoria ---")
+
+	err = gestor.ActualizarCategoria(
+		3,
+		"Bebidas",
+		"Bebidas naturales, frias y calientes",
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		categoria, err := gestor.ObtenerCategoria(3)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Println("Descripcion actualizada:", categoria.Descripcion())
+		}
+	}
+
+	fmt.Println("\n--- Pruebas de manejo de errores ---")
+
+	// Prueba 1: nombre vacio.
+	err = gestor.CrearCategoria(
+		"",
+		"Categoria sin nombre",
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 2: nombre numerico.
+	err = gestor.CrearCategoria(
+		"12345",
+		"Categoria invalida",
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 3: descripcion vacia.
+	err = gestor.CrearCategoria(
+		"Ensaladas",
+		"",
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 4: categoria duplicada.
+	err = gestor.CrearCategoria(
+		"bebidas",
+		"Categoria repetida",
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 5: categoria inexistente.
+	_, err = gestor.ObtenerCategoria(99)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 6: modificacion invalida.
+	err = gestor.ActualizarCategoria(
+		3,
+		"",
+		"Nueva descripcion",
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	categoria, err := gestor.ObtenerCategoria(3)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Nombre conservado:", categoria.Nombre())
+		fmt.Println("Descripcion conservada:", categoria.Descripcion())
+	}
+}
+
 }
