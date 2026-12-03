@@ -3,6 +3,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 
 	"restaugest/categorias"
 	"restaugest/clientes"
@@ -11,17 +12,22 @@ import (
 	"restaugest/pagos"
 	"restaugest/pedidos"
 	"restaugest/productos"
+	"restaugest/reportes"
 )
 
+// main integra los ocho modulos del sistema RestauGest.
 func main() {
 	fmt.Println("=== RESTAUGEST ===")
 	fmt.Println("Sistema de Gestion de Restaurantes")
 
 	gestorClientes := demostrarClientes()
+
 	demostrarEmpleados()
 
 	gestorCategorias := demostrarCategorias()
+
 	gestorProductos := demostrarProductos(gestorCategorias)
+
 	gestorInventario := demostrarInventario(gestorProductos)
 
 	gestorPedidos := demostrarPedidos(
@@ -30,8 +36,17 @@ func main() {
 		gestorInventario,
 	)
 
-	demostrarPagos(gestorPedidos)
+	gestorPagos := demostrarPagos(gestorPedidos)
+
+	demostrarReportes(gestorPagos)
+
+	fmt.Println("\n========== FIN DE LA DEMOSTRACION ==========")
+	fmt.Println("Los ocho modulos de RestauGest han sido integrados.")
 }
+
+// ==================================================
+// FUNCIONES AUXILIARES
+// ==================================================
 
 // mostrarResultado centraliza la presentacion de operaciones.
 func mostrarResultado(err error, mensaje string) {
@@ -323,7 +338,9 @@ func demostrarCategorias() *categorias.GestorCategorias {
 
 // demostrarProductos comprueba el modulo y devuelve
 // el gestor para reutilizarlo en inventario y pedidos.
-func demostrarProductos(gestorCategorias *categorias.GestorCategorias) *productos.GestorProductos {
+func demostrarProductos(
+	gestorCategorias *categorias.GestorCategorias,
+) *productos.GestorProductos {
 	fmt.Println("\n========== MODULO PRODUCTOS ==========")
 
 	gestor := productos.NewGestorProductos(gestorCategorias)
@@ -367,7 +384,12 @@ func demostrarProductos(gestorCategorias *categorias.GestorCategorias) *producto
 
 	fmt.Println("\n--- Actualizacion de producto ---")
 
-	err = gestor.ActualizarProducto(2, "Pollo a la plancha", 10.50, 2)
+	err = gestor.ActualizarProducto(
+		2,
+		"Pollo a la plancha",
+		10.50,
+		2,
+	)
 
 	if err != nil {
 		fmt.Println("Error:", err)
@@ -384,9 +406,13 @@ func demostrarProductos(gestorCategorias *categorias.GestorCategorias) *producto
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
 	mostrarErrorEsperado(gestor.AgregarProducto("", 5.00, 1))
+
 	mostrarErrorEsperado(gestor.AgregarProducto("12345", 5.00, 1))
+
 	mostrarErrorEsperado(gestor.AgregarProducto("Hamburguesa", -5.00, 2))
+
 	mostrarErrorEsperado(gestor.AgregarProducto("Hamburguesa", 8.00, 99))
+
 	mostrarErrorEsperado(gestor.AgregarProducto("tiramisu", 5.00, 4))
 
 	_, err = gestor.ObtenerProducto(99)
@@ -414,7 +440,9 @@ func demostrarProductos(gestorCategorias *categorias.GestorCategorias) *producto
 
 // demostrarInventario comprueba los movimientos de stock
 // y devuelve el gestor para reutilizarlo en pedidos.
-func demostrarInventario(gestorProductos *productos.GestorProductos) *inventario.GestorInventario {
+func demostrarInventario(
+	gestorProductos *productos.GestorProductos,
+) *inventario.GestorInventario {
 	fmt.Println("\n========== MODULO INVENTARIO ==========")
 
 	gestor := inventario.NewGestorInventario(gestorProductos)
@@ -634,7 +662,9 @@ func demostrarPedidos(
 
 // demostrarPagos comprueba las interfaces, el polimorfismo,
 // el registro de pagos y las validaciones de las transacciones.
-func demostrarPagos(gestorPedidos *pedidos.GestorPedidos) *pagos.GestorPagos {
+func demostrarPagos(
+	gestorPedidos *pedidos.GestorPedidos,
+) *pagos.GestorPagos {
 	fmt.Println("\n========== MODULO PAGOS ==========")
 
 	gestor := pagos.NewGestorPagos(gestorPedidos)
@@ -768,4 +798,131 @@ func demostrarPagos(gestorPedidos *pedidos.GestorPedidos) *pagos.GestorPagos {
 	)
 
 	return gestor
+}
+
+// ==================================================
+// MODULO 8: REPORTES
+// ==================================================
+
+// demostrarReportes comprueba la generacion de reportes,
+// el calculo de ingresos y las validaciones de fechas.
+func demostrarReportes(
+	gestorPagos *pagos.GestorPagos,
+) {
+	fmt.Println("\n========== MODULO REPORTES ==========")
+
+	gestor := reportes.NewGestorReportes(gestorPagos)
+
+	// Se utiliza el anio actual para incluir los pagos
+	// registrados durante la ejecucion del programa.
+	anio := time.Now().Year()
+
+	fechaInicio := fmt.Sprintf("%d-01-01", anio)
+	fechaFin := fmt.Sprintf("%d-12-31", anio)
+
+	fmt.Println("\n--- Generacion del reporte anual ---")
+
+	reporte, err := gestor.GenerarReporteVentas(
+		fechaInicio,
+		fechaFin,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Print(reporte)
+	}
+
+	fmt.Println("\n--- Consulta de indicadores ---")
+
+	indicadores, err := gestor.ObtenerReporteVentas(
+		fechaInicio,
+		fechaFin,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println(
+			"Cantidad de transacciones:",
+			indicadores.Cantidad(),
+		)
+
+		fmt.Printf(
+			"Ingresos totales: $%.2f\n",
+			indicadores.Total(),
+		)
+
+		fmt.Printf(
+			"Ingreso promedio: $%.2f\n",
+			indicadores.Promedio(),
+		)
+
+		fmt.Printf(
+			"Ingresos en efectivo: $%.2f\n",
+			indicadores.TotalPorMetodo("Efectivo"),
+		)
+
+		fmt.Printf(
+			"Ingresos con tarjeta: $%.2f\n",
+			indicadores.TotalPorMetodo("Tarjeta"),
+		)
+
+		fmt.Printf(
+			"Ingresos por transferencia: $%.2f\n",
+			indicadores.TotalPorMetodo("Transferencia"),
+		)
+	}
+
+	fmt.Println("\n--- Pruebas de manejo de errores ---")
+
+	// Fecha inicial con formato incorrecto.
+	_, err = gestor.GenerarReporteVentas(
+		"fecha-invalida",
+		fechaFin,
+	)
+
+	mostrarErrorEsperado(err)
+
+	// Fecha final inexistente.
+	_, err = gestor.GenerarReporteVentas(
+		fechaInicio,
+		fmt.Sprintf("%d-02-30", anio),
+	)
+
+	mostrarErrorEsperado(err)
+
+	// Rango de fechas invertido.
+	_, err = gestor.GenerarReporteVentas(
+		fechaFin,
+		fechaInicio,
+	)
+
+	mostrarErrorEsperado(err)
+
+	fmt.Println("\n--- Reporte de un periodo sin ventas ---")
+
+	// El anio anterior no contiene pagos en este prototipo.
+	reporteVacio, err := gestor.GenerarReporteVentas(
+		fmt.Sprintf("%d-01-01", anio-1),
+		fmt.Sprintf("%d-12-31", anio-1),
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Print(reporteVacio)
+	}
+
+	fmt.Println("\n--- Verificacion de ingresos conservados ---")
+
+	fmt.Printf(
+		"Total de pagos originales: %d\n",
+		len(gestorPagos.ObtenerPagos()),
+	)
+
+	fmt.Printf(
+		"Total recaudado conservado: $%.2f\n",
+		gestorPagos.TotalRecaudado(),
+	)
 }
