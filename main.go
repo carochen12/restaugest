@@ -7,6 +7,7 @@ import (
 	"restaugest/categorias"
 	"restaugest/clientes"
 	"restaugest/empleados"
+	"restaugest/productos"
 )
 
 func main() {
@@ -15,7 +16,10 @@ func main() {
 
 	demostrarClientes()
 	demostrarEmpleados()
-	demostrarCategorias()
+
+	// Se comparte el gestor de categorias con el modulo productos.
+	gestorCategorias := demostrarCategorias()
+	demostrarProductos(gestorCategorias)
 }
 
 // ==================================================
@@ -57,8 +61,6 @@ func demostrarClientes() {
 
 	fmt.Println("\n--- Consulta de clientes ---")
 
-	// El slice permite recorrer los identificadores
-	// en el orden deseado.
 	for _, id := range []int{1, 2} {
 		datos, err := gestor.ConsultarCliente(id)
 
@@ -127,7 +129,7 @@ func demostrarClientes() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 5: modificacion invalida mediante un setter.
+	// Prueba 5: modificacion invalida.
 	cliente, err = gestor.ObtenerCliente(1)
 
 	if err != nil {
@@ -275,8 +277,8 @@ func demostrarEmpleados() {
 // ==================================================
 
 // demostrarCategorias comprueba las funcionalidades
-// y validaciones del modulo de categorias.
-func demostrarCategorias() {
+// del modulo y devuelve el gestor para utilizarlo en productos.
+func demostrarCategorias() *categorias.GestorCategorias {
 	fmt.Println("\n========== MODULO CATEGORIAS ==========")
 
 	gestor := categorias.NewGestorCategorias()
@@ -426,5 +428,200 @@ func demostrarCategorias() {
 	} else {
 		fmt.Println("Nombre conservado:", categoria.Nombre())
 		fmt.Println("Descripcion conservada:", categoria.Descripcion())
+	}
+
+	// Se devuelve el mismo gestor para reutilizar
+	// las categorias registradas en el modulo productos.
+	return gestor
+}
+
+// ==================================================
+// MODULO 4: PRODUCTOS
+// ==================================================
+
+// demostrarProductos comprueba las funcionalidades
+// y la relacion entre productos y categorias.
+func demostrarProductos(gestorCategorias *categorias.GestorCategorias) {
+	fmt.Println("\n========== MODULO PRODUCTOS ==========")
+
+	gestor := productos.NewGestorProductos(gestorCategorias)
+
+	fmt.Println("\n--- Registro de productos ---")
+
+	err := gestor.AgregarProducto(
+		"Ensalada Cesar",
+		5.50,
+		1,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Producto registrado correctamente.")
+	}
+
+	err = gestor.AgregarProducto(
+		"Pollo a la plancha",
+		9.50,
+		2,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Producto registrado correctamente.")
+	}
+
+	err = gestor.AgregarProducto(
+		"Jugo de naranja",
+		3.00,
+		3,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Producto registrado correctamente.")
+	}
+
+	err = gestor.AgregarProducto(
+		"Tiramisu",
+		4.50,
+		4,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Producto registrado correctamente.")
+	}
+
+	fmt.Println("\n--- Listado de productos ---")
+
+	listado, err := gestor.ListarProductos()
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		for _, datos := range listado {
+			fmt.Println(datos)
+		}
+	}
+
+	fmt.Println("\n--- Consulta de producto ---")
+
+	producto, err := gestor.ObtenerProducto(2)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Producto encontrado:", producto.Nombre())
+		fmt.Printf("Precio: $%.2f\n", producto.Precio())
+	}
+
+	fmt.Println("\n--- Actualizacion de producto ---")
+
+	err = gestor.ActualizarProducto(
+		2,
+		"Pollo a la plancha",
+		10.50,
+		2,
+	)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		producto, err := gestor.ObtenerProducto(2)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Printf("Precio actualizado: $%.2f\n", producto.Precio())
+		}
+	}
+
+	fmt.Println("\n--- Pruebas de manejo de errores ---")
+
+	// Prueba 1: nombre vacio.
+	err = gestor.AgregarProducto(
+		"",
+		5.00,
+		1,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 2: nombre numerico.
+	err = gestor.AgregarProducto(
+		"12345",
+		5.00,
+		1,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 3: precio negativo.
+	err = gestor.AgregarProducto(
+		"Hamburguesa",
+		-5.00,
+		2,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 4: categoria inexistente.
+	err = gestor.AgregarProducto(
+		"Hamburguesa",
+		8.00,
+		99,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 5: producto duplicado.
+	err = gestor.AgregarProducto(
+		"tiramisu",
+		5.00,
+		4,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 6: producto inexistente.
+	_, err = gestor.ObtenerProducto(99)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 7: actualizacion invalida.
+	err = gestor.ActualizarProducto(
+		2,
+		"Pollo a la plancha",
+		-10.00,
+		2,
+	)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	producto, err = gestor.ObtenerProducto(2)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Nombre conservado:", producto.Nombre())
+		fmt.Printf("Precio conservado: $%.2f\n", producto.Precio())
 	}
 }
