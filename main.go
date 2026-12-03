@@ -8,6 +8,7 @@ import (
 	"restaugest/clientes"
 	"restaugest/empleados"
 	"restaugest/inventario"
+	"restaugest/pagos"
 	"restaugest/pedidos"
 	"restaugest/productos"
 )
@@ -23,11 +24,13 @@ func main() {
 	gestorProductos := demostrarProductos(gestorCategorias)
 	gestorInventario := demostrarInventario(gestorProductos)
 
-	demostrarPedidos(
+	gestorPedidos := demostrarPedidos(
 		gestorClientes,
 		gestorProductos,
 		gestorInventario,
 	)
+
+	demostrarPagos(gestorPedidos)
 }
 
 // mostrarResultado centraliza la presentacion de operaciones.
@@ -552,19 +555,16 @@ func demostrarPedidos(
 
 	fmt.Println("\n--- Creacion de pedidos ---")
 
-	// Cliente 1 solicita dos platos de pollo.
 	mostrarResultado(
 		gestor.CrearPedido(1, 2, 2),
 		"Pedido registrado correctamente.",
 	)
 
-	// Cliente 2 solicita tres jugos.
 	mostrarResultado(
 		gestor.CrearPedido(2, 3, 3),
 		"Pedido registrado correctamente.",
 	)
 
-	// Cliente 1 solicita un tiramisu.
 	mostrarResultado(
 		gestor.CrearPedido(1, 4, 1),
 		"Pedido registrado correctamente.",
@@ -598,37 +598,15 @@ func demostrarPedidos(
 
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
-	// Prueba 1: cliente inexistente.
-	mostrarErrorEsperado(
-		gestor.CrearPedido(99, 2, 1),
-	)
+	mostrarErrorEsperado(gestor.CrearPedido(99, 2, 1))
+	mostrarErrorEsperado(gestor.CrearPedido(1, 99, 1))
+	mostrarErrorEsperado(gestor.CrearPedido(1, 2, -5))
+	mostrarErrorEsperado(gestor.CrearPedido(1, 2, 0))
+	mostrarErrorEsperado(gestor.CrearPedido(1, 2, 100))
 
-	// Prueba 2: producto inexistente.
-	mostrarErrorEsperado(
-		gestor.CrearPedido(1, 99, 1),
-	)
-
-	// Prueba 3: cantidad negativa.
-	mostrarErrorEsperado(
-		gestor.CrearPedido(1, 2, -5),
-	)
-
-	// Prueba 4: cantidad igual a cero.
-	mostrarErrorEsperado(
-		gestor.CrearPedido(1, 2, 0),
-	)
-
-	// Prueba 5: stock insuficiente.
-	mostrarErrorEsperado(
-		gestor.CrearPedido(1, 2, 100),
-	)
-
-	// Prueba 6: pedido inexistente.
 	_, err = gestor.ConsultarPedido(99)
 	mostrarErrorEsperado(err)
 
-	// Se comprueba que los pedidos invalidos
-	// no modificaron las existencias.
 	fmt.Println("\n--- Verificacion de stock conservado ---")
 
 	stock, err := gestorInventario.ConsultarStock(2)
@@ -646,6 +624,148 @@ func demostrarPedidos(
 	fmt.Println("\n--- Pedidos validos registrados ---")
 
 	mostrarListado(gestor.ListarPedidos())
+
+	return gestor
+}
+
+// ==================================================
+// MODULO 7: PAGOS
+// ==================================================
+
+// demostrarPagos comprueba las interfaces, el polimorfismo,
+// el registro de pagos y las validaciones de las transacciones.
+func demostrarPagos(gestorPedidos *pedidos.GestorPedidos) *pagos.GestorPagos {
+	fmt.Println("\n========== MODULO PAGOS ==========")
+
+	gestor := pagos.NewGestorPagos(gestorPedidos)
+
+	fmt.Println("\n--- Demostracion de interfaces y polimorfismo ---")
+
+	// Un mismo slice almacena tres tipos diferentes
+	// porque todos implementan la interfaz MetodoPago.
+	metodos := []pagos.MetodoPago{
+		pagos.PagoEfectivo{},
+		pagos.PagoTarjeta{},
+		pagos.PagoTransferencia{},
+	}
+
+	// Cada implementacion responde a los mismos metodos.
+	for _, metodo := range metodos {
+		err := metodo.Procesar(10.00)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Printf(
+				"Metodo: %s | Procesamiento simulado correcto\n",
+				metodo.Nombre(),
+			)
+		}
+	}
+
+	fmt.Println("\n--- Pruebas de manejo de errores ---")
+
+	// Pedido inexistente.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(99, 10.00, "efectivo"),
+	)
+
+	// Monto negativo.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, -21.00, "efectivo"),
+	)
+
+	// Monto igual a cero.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 0, "efectivo"),
+	)
+
+	// Monto inferior al total.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 10.00, "efectivo"),
+	)
+
+	// Monto superior al total.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 30.00, "efectivo"),
+	)
+
+	// Monto con mas de dos decimales.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 21.001, "efectivo"),
+	)
+
+	// Metodo no reconocido.
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 21.00, "desconocido"),
+	)
+
+	fmt.Printf(
+		"Total recaudado antes de pagos validos: $%.2f\n",
+		gestor.TotalRecaudado(),
+	)
+
+	fmt.Println("\n--- Registro de pagos ---")
+
+	mostrarResultado(
+		gestor.RegistrarPago(1, 21.00, "efectivo"),
+		"Pago en efectivo registrado correctamente.",
+	)
+
+	mostrarResultado(
+		gestor.RegistrarPago(2, 9.00, "tarjeta"),
+		"Pago con tarjeta registrado correctamente.",
+	)
+
+	mostrarResultado(
+		gestor.RegistrarPago(3, 4.50, "transferencia"),
+		"Pago por transferencia registrado correctamente.",
+	)
+
+	fmt.Println("\n--- Consulta de pago ---")
+
+	datos, err := gestor.ConsultarPago(1)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println(datos)
+	}
+
+	fmt.Println("\n--- Listado de pagos ---")
+
+	mostrarListado(gestor.ListarPagos())
+
+	fmt.Println("\n--- Estado de los pedidos ---")
+
+	for _, id := range []int{1, 2, 3} {
+		if gestor.PedidoPagado(id) {
+			fmt.Printf("Pedido %d: Pagado\n", id)
+		} else {
+			fmt.Printf("Pedido %d: Pendiente\n", id)
+		}
+	}
+
+	fmt.Println("\n--- Validacion de pagos duplicados ---")
+
+	mostrarErrorEsperado(
+		gestor.RegistrarPago(1, 21.00, "efectivo"),
+	)
+
+	_, err = gestor.ConsultarPago(99)
+	mostrarErrorEsperado(err)
+
+	fmt.Println("\n--- Total recaudado ---")
+
+	fmt.Printf(
+		"Total de pagos registrados: %d\n",
+		len(gestor.ObtenerPagos()),
+	)
+
+	fmt.Printf(
+		"Total recaudado: $%.2f\n",
+		gestor.TotalRecaudado(),
+	)
 
 	return gestor
 }
