@@ -7,6 +7,7 @@ import (
 	"restaugest/categorias"
 	"restaugest/clientes"
 	"restaugest/empleados"
+	"restaugest/inventario"
 	"restaugest/productos"
 )
 
@@ -17,9 +18,9 @@ func main() {
 	demostrarClientes()
 	demostrarEmpleados()
 
-	// Se comparte el gestor de categorias con el modulo productos.
 	gestorCategorias := demostrarCategorias()
-	demostrarProductos(gestorCategorias)
+	gestorProductos := demostrarProductos(gestorCategorias)
+	demostrarInventario(gestorProductos)
 }
 
 // ==================================================
@@ -89,7 +90,6 @@ func demostrarClientes() {
 
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
-	// Prueba 1: nombre invalido.
 	err = gestor.RegistrarCliente(
 		"12345",
 		"0999999999",
@@ -100,7 +100,6 @@ func demostrarClientes() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 2: telefono invalido.
 	err = gestor.RegistrarCliente(
 		"Maria Torres",
 		"ABC1234567",
@@ -111,7 +110,6 @@ func demostrarClientes() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 3: correo invalido.
 	err = gestor.RegistrarCliente(
 		"Maria Torres",
 		"0999999999",
@@ -122,14 +120,12 @@ func demostrarClientes() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 4: cliente inexistente.
 	_, err = gestor.ConsultarCliente(99)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 5: modificacion invalida.
 	cliente, err = gestor.ObtenerCliente(1)
 
 	if err != nil {
@@ -216,7 +212,6 @@ func demostrarEmpleados() {
 
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
-	// Prueba 1: nombre invalido.
 	err = gestor.RegistrarEmpleado(
 		"12345",
 		"Cocinero",
@@ -227,7 +222,6 @@ func demostrarEmpleados() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 2: cargo vacio.
 	err = gestor.RegistrarEmpleado(
 		"Pedro Ruiz",
 		"",
@@ -238,7 +232,6 @@ func demostrarEmpleados() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 3: salario negativo.
 	err = gestor.RegistrarEmpleado(
 		"Pedro Ruiz",
 		"Cocinero",
@@ -249,14 +242,12 @@ func demostrarEmpleados() {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 4: empleado inexistente.
 	_, err = gestor.ConsultarEmpleado(99)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 5: modificacion invalida del salario.
 	empleado, err = gestor.ObtenerEmpleado(1)
 
 	if err != nil {
@@ -276,8 +267,8 @@ func demostrarEmpleados() {
 // MODULO 3: CATEGORIAS
 // ==================================================
 
-// demostrarCategorias comprueba las funcionalidades
-// del modulo y devuelve el gestor para utilizarlo en productos.
+// demostrarCategorias comprueba el modulo y devuelve
+// el gestor para reutilizarlo en productos.
 func demostrarCategorias() *categorias.GestorCategorias {
 	fmt.Println("\n========== MODULO CATEGORIAS ==========")
 
@@ -363,7 +354,6 @@ func demostrarCategorias() *categorias.GestorCategorias {
 
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
-	// Prueba 1: nombre vacio.
 	err = gestor.CrearCategoria(
 		"",
 		"Categoria sin nombre",
@@ -373,7 +363,6 @@ func demostrarCategorias() *categorias.GestorCategorias {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 2: nombre numerico.
 	err = gestor.CrearCategoria(
 		"12345",
 		"Categoria invalida",
@@ -383,7 +372,6 @@ func demostrarCategorias() *categorias.GestorCategorias {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 3: descripcion vacia.
 	err = gestor.CrearCategoria(
 		"Ensaladas",
 		"",
@@ -393,7 +381,6 @@ func demostrarCategorias() *categorias.GestorCategorias {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 4: categoria duplicada.
 	err = gestor.CrearCategoria(
 		"bebidas",
 		"Categoria repetida",
@@ -403,14 +390,12 @@ func demostrarCategorias() *categorias.GestorCategorias {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 5: categoria inexistente.
 	_, err = gestor.ObtenerCategoria(99)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 6: modificacion invalida.
 	err = gestor.ActualizarCategoria(
 		3,
 		"",
@@ -430,8 +415,6 @@ func demostrarCategorias() *categorias.GestorCategorias {
 		fmt.Println("Descripcion conservada:", categoria.Descripcion())
 	}
 
-	// Se devuelve el mismo gestor para reutilizar
-	// las categorias registradas en el modulo productos.
 	return gestor
 }
 
@@ -439,9 +422,9 @@ func demostrarCategorias() *categorias.GestorCategorias {
 // MODULO 4: PRODUCTOS
 // ==================================================
 
-// demostrarProductos comprueba las funcionalidades
-// y la relacion entre productos y categorias.
-func demostrarProductos(gestorCategorias *categorias.GestorCategorias) {
+// demostrarProductos comprueba el modulo y devuelve
+// el gestor para reutilizarlo en inventario.
+func demostrarProductos(gestorCategorias *categorias.GestorCategorias) *productos.GestorProductos {
 	fmt.Println("\n========== MODULO PRODUCTOS ==========")
 
 	gestor := productos.NewGestorProductos(gestorCategorias)
@@ -542,69 +525,42 @@ func demostrarProductos(gestorCategorias *categorias.GestorCategorias) {
 
 	fmt.Println("\n--- Pruebas de manejo de errores ---")
 
-	// Prueba 1: nombre vacio.
-	err = gestor.AgregarProducto(
-		"",
-		5.00,
-		1,
-	)
+	err = gestor.AgregarProducto("", 5.00, 1)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 2: nombre numerico.
-	err = gestor.AgregarProducto(
-		"12345",
-		5.00,
-		1,
-	)
+	err = gestor.AgregarProducto("12345", 5.00, 1)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 3: precio negativo.
-	err = gestor.AgregarProducto(
-		"Hamburguesa",
-		-5.00,
-		2,
-	)
+	err = gestor.AgregarProducto("Hamburguesa", -5.00, 2)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 4: categoria inexistente.
-	err = gestor.AgregarProducto(
-		"Hamburguesa",
-		8.00,
-		99,
-	)
+	err = gestor.AgregarProducto("Hamburguesa", 8.00, 99)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 5: producto duplicado.
-	err = gestor.AgregarProducto(
-		"tiramisu",
-		5.00,
-		4,
-	)
+	err = gestor.AgregarProducto("tiramisu", 5.00, 4)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 6: producto inexistente.
 	_, err = gestor.ObtenerProducto(99)
 
 	if err != nil {
 		fmt.Println("Error esperado:", err)
 	}
 
-	// Prueba 7: actualizacion invalida.
 	err = gestor.ActualizarProducto(
 		2,
 		"Pollo a la plancha",
@@ -623,5 +579,198 @@ func demostrarProductos(gestorCategorias *categorias.GestorCategorias) {
 	} else {
 		fmt.Println("Nombre conservado:", producto.Nombre())
 		fmt.Printf("Precio conservado: $%.2f\n", producto.Precio())
+	}
+
+	// Se devuelve el mismo gestor para compartir los productos
+	// registrados con el modulo inventario.
+	return gestor
+}
+
+// ==================================================
+// MODULO 5: INVENTARIO
+// ==================================================
+
+// demostrarInventario comprueba las existencias,
+// movimientos de stock y validaciones del inventario.
+func demostrarInventario(gestorProductos *productos.GestorProductos) {
+	fmt.Println("\n========== MODULO INVENTARIO ==========")
+
+	gestor := inventario.NewGestorInventario(gestorProductos)
+
+	fmt.Println("\n--- Registro inicial de stock ---")
+
+	err := gestor.RegistrarStock(1, 20)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock registrado correctamente.")
+	}
+
+	err = gestor.RegistrarStock(2, 30)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock registrado correctamente.")
+	}
+
+	err = gestor.RegistrarStock(3, 50)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock registrado correctamente.")
+	}
+
+	err = gestor.RegistrarStock(4, 15)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock registrado correctamente.")
+	}
+
+	fmt.Println("\n--- Listado de inventario ---")
+
+	listado, err := gestor.ListarInventario()
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		for _, datos := range listado {
+			fmt.Println(datos)
+		}
+	}
+
+	fmt.Println("\n--- Consulta de stock ---")
+
+	stock, err := gestor.ConsultarStock(2)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock del producto 2:", stock, "unidades")
+	}
+
+	fmt.Println("\n--- Actualizacion de stock ---")
+
+	err = gestor.ActualizarStock(2, 40)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		stock, err := gestor.ConsultarStock(2)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Println("Stock actualizado:", stock, "unidades")
+		}
+	}
+
+	fmt.Println("\n--- Entrada de productos ---")
+
+	err = gestor.AumentarStock(2, 10)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		stock, err := gestor.ConsultarStock(2)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Println("Stock despues de la entrada:", stock, "unidades")
+		}
+	}
+
+	fmt.Println("\n--- Salida de productos ---")
+
+	err = gestor.DisminuirStock(2, 5)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		stock, err := gestor.ConsultarStock(2)
+
+		if err != nil {
+			fmt.Println("Error:", err)
+		} else {
+			fmt.Println("Stock despues de la salida:", stock, "unidades")
+		}
+	}
+
+	fmt.Println("\n--- Pruebas de manejo de errores ---")
+
+	// Prueba 1: producto inexistente.
+	err = gestor.RegistrarStock(99, 10)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 2: registro duplicado.
+	err = gestor.RegistrarStock(2, 20)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 3: stock negativo.
+	err = gestor.ActualizarStock(2, -10)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 4: entrada invalida.
+	err = gestor.AumentarStock(2, -5)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 5: salida invalida.
+	err = gestor.DisminuirStock(2, 0)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 6: stock insuficiente.
+	err = gestor.DisminuirStock(2, 100)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Prueba 7: consulta de stock inexistente.
+	_, err = gestor.ConsultarStock(99)
+
+	if err != nil {
+		fmt.Println("Error esperado:", err)
+	}
+
+	// Se comprueba que las operaciones invalidas
+	// no modificaron las existencias originales.
+	stock, err = gestor.ConsultarStock(2)
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Stock conservado:", stock, "unidades")
+	}
+
+	fmt.Println("\n--- Inventario final ---")
+
+	listado, err = gestor.ListarInventario()
+
+	if err != nil {
+		fmt.Println("Error:", err)
+	} else {
+		for _, datos := range listado {
+			fmt.Println(datos)
+		}
 	}
 }
