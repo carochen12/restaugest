@@ -9,7 +9,6 @@ import (
 	"restaugest/empleados"
 )
 
-
 func main() {
 	fmt.Println("=== RESTAUGEST ===")
 	fmt.Println("Sistema de Gestion de Restaurantes")
@@ -19,6 +18,9 @@ func main() {
 	demostrarCategorias()
 }
 
+// ==================================================
+// MODULO 1: CLIENTES
+// ==================================================
 
 // demostrarClientes comprueba las funcionalidades
 // y validaciones del modulo de clientes.
@@ -141,6 +143,10 @@ func demostrarClientes() {
 	}
 }
 
+// ==================================================
+// MODULO 2: EMPLEADOS
+// ==================================================
+
 // demostrarEmpleados comprueba las funcionalidades
 // y validaciones del modulo de empleados.
 func demostrarEmpleados() {
@@ -262,7 +268,12 @@ func demostrarEmpleados() {
 
 		fmt.Printf("Salario conservado: $%.2f\n", empleado.Salario())
 	}
-	
+}
+
+// ==================================================
+// MODULO 3: CATEGORIAS
+// ==================================================
+
 // demostrarCategorias comprueba las funcionalidades
 // y validaciones del modulo de categorias.
 func demostrarCategorias() {
@@ -416,6 +427,4 @@ func demostrarCategorias() {
 		fmt.Println("Nombre conservado:", categoria.Nombre())
 		fmt.Println("Descripcion conservada:", categoria.Descripcion())
 	}
-}
-
 }
