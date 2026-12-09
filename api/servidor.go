@@ -4,19 +4,72 @@ package api
 import (
 	"net/http"
 	"sync"
+
+	"restaugest/categorias"
+	"restaugest/clientes"
+	"restaugest/empleados"
+	"restaugest/inventario"
+	"restaugest/pagos"
+	"restaugest/pedidos"
+	"restaugest/productos"
+	"restaugest/reportes"
 )
 
-// Servidor administra las rutas HTTP y protege el estado
-// compartido durante el procesamiento de solicitudes concurrentes.
+// Servidor administra los servicios web y los gestores
+// correspondientes a los ocho modulos de RestauGest.
 type Servidor struct {
 	mux   *http.ServeMux
 	mutex sync.Mutex
+
+	clientes   *clientes.GestorClientes
+	empleados  *empleados.GestorEmpleados
+	categorias *categorias.GestorCategorias
+	productos  *productos.GestorProductos
+	inventario *inventario.GestorInventario
+	pedidos    *pedidos.GestorPedidos
+	pagos      *pagos.GestorPagos
+	reportes   *reportes.GestorReportes
 }
 
-// NewServidor crea e inicializa el servidor web de RestauGest.
+// NewServidor inicializa los gestores respetando sus dependencias
+// y configura las rutas HTTP del sistema.
 func NewServidor() *Servidor {
+	gestorClientes := clientes.NewGestorClientes()
+	gestorEmpleados := empleados.NewGestorEmpleados()
+	gestorCategorias := categorias.NewGestorCategorias()
+
+	gestorProductos := productos.NewGestorProductos(
+		gestorCategorias,
+	)
+
+	gestorInventario := inventario.NewGestorInventario(
+		gestorProductos,
+	)
+
+	gestorPedidos := pedidos.NewGestorPedidos(
+		gestorClientes,
+		gestorProductos,
+		gestorInventario,
+	)
+
+	gestorPagos := pagos.NewGestorPagos(
+		gestorPedidos,
+	)
+
+	gestorReportes := reportes.NewGestorReportes(
+		gestorPagos,
+	)
+
 	s := &Servidor{
-		mux: http.NewServeMux(),
+		mux:        http.NewServeMux(),
+		clientes:   gestorClientes,
+		empleados:  gestorEmpleados,
+		categorias: gestorCategorias,
+		productos:  gestorProductos,
+		inventario: gestorInventario,
+		pedidos:    gestorPedidos,
+		pagos:      gestorPagos,
+		reportes:   gestorReportes,
 	}
 
 	s.registrarRutas()
@@ -31,8 +84,13 @@ func (s *Servidor) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // registrarRutas configura los servicios disponibles en la API.
 func (s *Servidor) registrarRutas() {
-	s.mux.HandleFunc("GET /", s.inicio)
+	// Servicios generales.
+	s.mux.HandleFunc("GET /{$}", s.inicio)
 	s.mux.HandleFunc("GET /salud", s.salud)
+
+	// Servicios del modulo de clientes.
+	s.mux.HandleFunc("POST /clientes", s.registrarCliente)
+	s.mux.HandleFunc("GET /clientes/{id}", s.consultarCliente)
 }
 
 // inicio proporciona informacion general sobre la API.
