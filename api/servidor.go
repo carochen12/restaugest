@@ -91,6 +91,10 @@ func (s *Servidor) registrarRutas() {
 	// Servicios del modulo de clientes.
 	s.mux.HandleFunc("POST /clientes", s.registrarCliente)
 	s.mux.HandleFunc("GET /clientes/{id}", s.consultarCliente)
+
+	// Servicios del modulo de empleados.
+	s.mux.HandleFunc("POST /empleados", s.registrarEmpleado)
+	s.mux.HandleFunc("GET /empleados/{id}", s.consultarEmpleado)
 }
 
 // inicio proporciona informacion general sobre la API.
