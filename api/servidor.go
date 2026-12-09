@@ -103,6 +103,11 @@ func (s *Servidor) registrarRutas() {
 	// Servicios del modulo de productos.
 	s.mux.HandleFunc("POST /productos", s.agregarProducto)
 	s.mux.HandleFunc("GET /productos", s.listarProductos)
+
+	// Servicios del modulo de inventario.
+	s.mux.HandleFunc("POST /inventario", s.registrarStock)
+	s.mux.HandleFunc("GET /inventario/{id}", s.consultarStock)
+	s.mux.HandleFunc("PUT /inventario/{id}", s.actualizarStock)
 }
 
 // inicio proporciona informacion general sobre la API.
