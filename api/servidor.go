@@ -99,6 +99,10 @@ func (s *Servidor) registrarRutas() {
 	// Servicios del modulo de categorias.
 	s.mux.HandleFunc("POST /categorias", s.crearCategoria)
 	s.mux.HandleFunc("GET /categorias", s.listarCategorias)
+
+	// Servicios del modulo de productos.
+	s.mux.HandleFunc("POST /productos", s.agregarProducto)
+	s.mux.HandleFunc("GET /productos", s.listarProductos)
 }
 
 // inicio proporciona informacion general sobre la API.
